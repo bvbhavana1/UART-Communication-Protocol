@@ -612,43 +612,9 @@ Waveform inspection was performed using:
 
 * **Cadence SimVision**
 
-### Simulation Commands
 
-```bash
-ncvlog rtl/uart.v tb/uart_tb.v
-ncelab -access +wc worklib.uart_tb
-ncsim worklib.uart_tb:module
-```
 
-### Example Simulation Log
-
-```text
-ncsim> database -open waves -into waves.shm -default
-Created default SHM database waves
-
-ncsim> probe -create -shm uart_tb.rx_data uart_tb.clk
-uart_tb.counter uart_tb.ld_tx_data uart_tb.reset
-uart_tb.rx_empty uart_tb.rx_enable uart_tb.rx_in
-uart_tb.rxclk uart_tb.tx_data uart_tb.tx_empty
-uart_tb.tx_enable uart_tb.tx_out ...
-
-Created probe 1
-
-ncsim> run
-
-Data loaded for send
-Data sent
-RX Byte Ready
-RX Byte Unloaded = 11111110
-
-Simulation complete via $finish(1) at time 8110 NS
-```
-
-> **Important:** The final value shown in the log should correspond to the exact RTL and testbench committed to this repository. If the final verified source produces a different value, update the README accordingly.
-
----
-
-# 16. SimVision Waveform Analysis
+# 15. SimVision Waveform Analysis
 The SimVision waveform is used to visually inspect the interaction between the TX and RX sections.
 The most useful signals to display together are:
 
@@ -711,7 +677,7 @@ rx_data
 ### Waveform Screenshot
 ![image alt]()
 
-## 17. Synthesis Using Cadence Genus
+## 16. Synthesis Using Cadence Genus
 After functional verification, the UART RTL was synthesized using:
 **Cadence Genus Synthesis Solution 21.14-s082_1**
 The synthesis process maps the behavioral RTL into a gate-level implementation using cells from the target standard-cell technology library.
@@ -739,7 +705,7 @@ Gate-Level Netlist
 Area / Cell Reports
 ```
 
-# 18. Genus Synthesis Flow
+# 17. Genus Synthesis Flow
 The synthesis flow used the following commands:
 ```tcl
 read_hdl rtl/uart.v
@@ -755,7 +721,7 @@ report_area
 report_gates
 ```
 
-## 19. Synthesis Results
+## 18. Synthesis Results
 The synthesized UART design produced the following cell statistics.
 
 | Cell Type  | Instances |   Area (µm²) |   Area % |
@@ -787,7 +753,7 @@ The synthesized UART design produced the following cell statistics.
 | Wireload Mode   | `balanced_tree`      |
 | Implementation  | Standard-cell mapped |
 
-## 20. Area Breakdown Analysis
+## 19. Area Breakdown Analysis
 The most significant observation from the synthesis report is that **sequential cells contribute 72.53% of the total cell area**.
 
 ```text
@@ -810,7 +776,7 @@ The UART contains relatively little arithmetic logic. Instead, a significant por
 
 Therefore, the design is primarily **control- and register-dominated rather than datapath-dominated**.
 
-# 21. Why Sequential Logic Dominates
+# 20. Why Sequential Logic Dominates
 The TX side requires registers to hold the byte being transmitted and counters to track the UART frame position.
 The RX side requires:
 ```text
@@ -834,7 +800,7 @@ The combinational portion mainly consists of:
 Consequently, the synthesized design naturally shows a much larger sequential contribution.
 This is consistent with the architectural characteristics of a small UART core.
 
-# 22. Gate-Level Schematic
+# 21. Gate-Level Schematic
 The technology-mapped design can be inspected using the Genus schematic viewer.
 The synthesized schematic provides a gate-level representation of the RTL implementation and allows the following to be examined:
 * Flip-flop structures
@@ -846,7 +812,7 @@ The synthesized schematic provides a gate-level representation of the RTL implem
 * TX/RX control logic
 ![image alt]()
 
-# 23. RTL-to-Gate-Level Flow
+# 22. RTL-to-Gate-Level Flow
 The project demonstrates the following front-end digital design flow:
 ```text
                  ┌──────────────────┐
@@ -895,7 +861,7 @@ The project demonstrates the following front-end digital design flow:
 This provides hands-on exposure to the RTL-to-netlist portion of a digital IC design workflow.
 
 
-## 25. Tools Used
+## 23. Tools Used
 | Purpose             | Tool / Technology                          |
 | ------------------- | ------------------------------------------ |
 | RTL Design          | Verilog HDL                                |
@@ -905,7 +871,7 @@ This provides hands-on exposure to the RTL-to-netlist portion of a digital IC de
 | Synthesis Analysis  | Genus Area / Gate Reports                  |
 | Verification Method | TX-RX Loopback                             |
 
-# 26. Key RTL Concepts Demonstrated
+# 24. Key RTL Concepts Demonstrated
 ## Clock Domain Separation
 TX and RX operate from independent clocks:
 ```text
@@ -950,7 +916,7 @@ Serial Stream
       rx_data[7:0]
 ```
 
-## 27. Verification Concepts Demonstrated
+## 25. Verification Concepts Demonstrated
 The project provides practical exposure to:
 * Testbench-driven RTL verification
 * Loopback verification
@@ -964,7 +930,7 @@ The project provides practical exposure to:
 * Waveform-based debugging
 The loopback configuration is particularly useful because a complete TX-to-RX transaction can be exercised using a single UART instance.
 
-## 28. Synthesis Concepts Demonstrated
+## 26. Synthesis Concepts Demonstrated
 The Genus synthesis stage provided practical experience with:
 * RTL elaboration
 * Generic synthesis
@@ -984,7 +950,7 @@ The final mapped implementation consisted of:
 1341.984 µm² total cell area
 ```
 
-# 29. Important Design Observations
+# 27. Important Design Observations
 ### Observation 1 — UART Is Control-Dominated
 The UART does not contain a large arithmetic datapath. Most of its hardware consists of registers, counters, comparators, and control logic.
 This explains the high sequential-cell contribution in the synthesis report.
@@ -1001,7 +967,7 @@ This provides better timing margin than sampling directly around signal transiti
 Simulation demonstrates functional behavior, while synthesis demonstrates how the RTL translates into actual hardware resources.
 Together they provide a much more complete picture than RTL simulation alone.
 
-# 30. Limitations of the Current Implementation
+# 28. Limitations of the Current Implementation
 The current UART is intentionally a compact RTL implementation and does not yet include several features found in production UART IP.
 Current limitations include:
 * No programmable baud-rate generator
@@ -1016,7 +982,7 @@ Current limitations include:
 * No PVT-based timing analysis
 These are natural extensions for a more complete UART IP implementation.
 
-# 31. Future Improvements
+# 29. Future Improvements
 
 ### Protocol Features
 * [ ] Add even/odd parity support
@@ -1050,7 +1016,7 @@ These are natural extensions for a more complete UART IP implementation.
 * [ ] Perform timing-aware optimization
 * [ ] Integrate the UART into a larger SoC/FPGA subsystem
 
-# 32. Key Learning Outcomes
+# 30. Key Learning Outcomes
 Through this project, the following concepts were implemented and analyzed at RTL and synthesis levels:
 
 ### Digital Design
@@ -1093,7 +1059,7 @@ Through this project, the following concepts were implemented and analyzed at RT
 * Gate-level schematic analysis
 * Cadence Genus
 
-# 33. Project Takeaway
+# 31. Project Takeaway
 This project demonstrates the complete implementation and analysis of a small but practical digital communication IP block.
 Starting from a behavioral Verilog description, the design was taken through:
 ```text
