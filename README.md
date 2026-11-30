@@ -333,7 +333,7 @@ Inverter    █                                      1.86%
 ### 8.6 Gate-Level Schematic & Timing Debug
 
 Genus schematic
- ![image alt]()
+ ![image alt](https://github.com/bvbhavana1/UART-Communication-Protocol/blob/22fcf971ee47d150841827202715a73fc9dae6a2/results/uart_schematic.png)
 
 Genus timing debug
  ![image alt]()
