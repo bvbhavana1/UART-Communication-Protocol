@@ -339,7 +339,7 @@ Genus timing debug
  ![image alt](https://github.com/bvbhavana1/UART-Communication-Protocol/blob/f21c7f029bea488e19bb1046059f4c62373fe47d/results/uart_timing.png)
 
 Genus power report
- ![image alt]()
+ ![image alt](https://github.com/bvbhavana1/UART-Communication-Protocol/blob/d1d76cf165b652ae6a7aa5bf2fdedf91291303c9/results/uart_power.png)
 ---
 
 ## 9. Repository Structure
