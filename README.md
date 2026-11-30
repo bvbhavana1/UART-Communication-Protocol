@@ -241,7 +241,7 @@ RX data waveform
  ![image alt](https://github.com/bvbhavana1/UART-Communication-Protocol/blob/a6dd533a49077df302a217b8d29e3dfa943bae24/results/RX%20data%20waveform.png)
 
 Simulation console
- ![image alt]()
+ ![image alt](https://github.com/bvbhavana1/UART-Communication-Protocol/blob/7e23f8bfaafec1b4012766c745ba685ff7e262e5/results/UART_CONSOLE%20(1).png)
 ---
 
 ## 8. Synthesis Using Cadence Genus
