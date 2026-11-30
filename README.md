@@ -12,11 +12,7 @@ flowchart LR
     F --> G["Gate-Level Netlist"]
     G --> H["Area · Timing · Power<br/>Analysis"]
 ```
-
----
-
 ## ⭐ Key Highlights
-
 * Designed an **8-bit synthesizable UART TX/RX transceiver** (8-N-1, LSB first) in Verilog HDL.
 * Implemented **independent TX and RX clock domains** (`txclk`, `rxclk`).
 * Implemented a **2-flip-flop synchronizer** (`rx_in → rx_d1 → rx_d2`) for the asynchronous serial input.
@@ -26,34 +22,21 @@ flowchart LR
 * Wrote **SDC constraints** for two clock domains: TX_CLK 640 ns, RX_CLK 80 ns, clock uncertainty, and an async-reset false path.
 * Synthesized in **Cadence Genus 21.14**: **126 standard cells**, **74/74 timing paths met (0 violations, WNS = 0)**, **≈ 15.75 µW total power**.
 
----
-
 ## 🔧 Engineering Focus
 
 `Verilog RTL` · `UART Protocol` · `Serial Communication` · `CDC Synchronization` · `Oversampling` · `RTL Verification` · `Waveform Debugging` · `SDC Constraints` · `Logic Synthesis` · `Timing & Power Analysis` · `Cadence NCSim` · `Cadence SimVision` · `Cadence Genus`
 
----
-
 ## 1. Overview
-
 UART (**Universal Asynchronous Receiver/Transmitter**) is a serial protocol used to connect microcontrollers, processors, FPGAs, SoCs, sensors and peripherals over just two wires:
-
 ```text
 Device A  TX ───────────────▶ RX  Device B
 Device A  RX ◀─────────────── TX  Device B
 ```
-
 There is **no shared clock** between the two devices. Each side runs from its own local clock and relies on an agreed bit rate. The receiver has to:
-
 1. Safely bring an asynchronous signal into its clock domain, and
 2. Decide exactly **when** to sample each bit.
-
 This project addresses both, with a **2-FF synchronizer** and an **8× oversampling, mid-bit sampling receiver**.
-
----
-
 ## 2. Top-Level Architecture
-
 ```mermaid
 flowchart LR
     subgraph TXD["TX DOMAIN (txclk)"]
@@ -74,13 +57,9 @@ flowchart LR
         RR --> RD["rx_data[7:0]<br/>rx_empty"]
     end
 ```
-
 The design has two independently clocked sections, which models how a real UART link works.
 
----
-
 ## 3. UART Frame Format
-
 Each byte is sent as a 10-bit frame: **1 start + 8 data (LSB first) + 1 stop**.
 
 ```text
@@ -93,12 +72,8 @@ tx_cnt:  0     1     2     3     4     5     6     7     8     9
 
 Example: `tx_data = 8'b0111_1111` (0x7F) goes out on the line as `0 | 1 1 1 1 1 1 1 0 | 1`.
 
----
-
 ## 4. TX Path
-
 ### 4.1 TX Operation Flow
-
 ```mermaid
 flowchart TD
     R(["reset"]) --> I["tx_out = 1, tx_empty = 1<br/>tx_cnt = 0"]
@@ -118,21 +93,15 @@ flowchart TD
     DB --> INC
     STP --> L
 ```
-
 ### 4.2 Description
 * `ld_tx_data` loads `tx_data` into `tx_reg` when the transmitter is free (`tx_empty = 1`).
 * If the transmitter is busy, the load is rejected and `tx_over_run` is set.
 * `tx_cnt` steps through the frame, one bit per `txclk` edge: start → D0…D7 → stop.
 * After the stop bit, `tx_empty` returns high and the next byte can be loaded.
-
 ---
-
 ## 5. RX Path
-
 ### 5.1 Asynchronous Input Synchronization (CDC)
-
 `rx_in` comes from outside the RX clock domain. Sampling it directly can cause **metastability**, so it first passes through two flip-flops:
-
 ```text
               RX clock domain (rxclk)
                        │
@@ -147,20 +116,15 @@ rx_d2 <= rx_d1;
 ```
 
 ### 5.2 8× Oversampling & Mid-Bit Sampling
-
 `rxclk` runs **8× faster** than the bit clock, so each bit lasts 8 `rxclk` cycles. The receiver counts these with `rx_sample_cnt` and samples once per bit, away from the edges:
-
 ```text
  bit window  |<──────────────── 1 bit period ────────────────>|
  rxclk ticks    0     1     2     3     4     5     6     7
                                                         ▲
                                           sample point (rx_sample_cnt == 7)
 ```
-
 Sampling away from the transition gives **timing margin** against clock mismatch and edge jitter.
-
 ### 5.3 RX Operation Flow
-
 ```mermaid
 flowchart TD
     R(["reset"]) --> IDLE["IDLE<br/>rx_busy = 0, rx_empty = 1"]
@@ -183,9 +147,7 @@ flowchart TD
     ORN --> IDLE
     NXT["rx_cnt++, rx_sample_cnt = 0"] --> CNT
 ```
-
 ### 5.4 Error Detection
-
 | Error | Condition | Flag |
 |---|---|---|
 | **False start** | Line is high again at the start-bit sample point | Reception aborted |
@@ -196,14 +158,10 @@ flowchart TD
 > **Note:** The error flags are internal registers in this version and are not output ports. They are not visible at the top level, so synthesis optimizes them out of the netlist. Bringing them out as ports is listed under future improvements.
 
 ### 5.5 Status Handshake
-
 ```text
 TX:  tx_empty = 1 ──ld_tx_data──▶ tx_empty = 0 ──(stop bit sent)──▶ tx_empty = 1
 RX:  rx_empty = 1 ──(valid byte)─▶ rx_empty = 0 ──uld_rx_data─────▶ rx_empty = 1
 ```
-
----
-
 ## 6. Port Description
 
 | Signal        | Direction | Width | Description                                |
@@ -222,12 +180,8 @@ RX:  rx_empty = 1 ──(valid byte)─▶ rx_empty = 0 ──uld_rx_data──�
 | `rx_in`       | Input     |     1 | Serial RX input                            |
 | `rx_empty`    | Output    |     1 | 0 = received byte available                |
 
----
-
 ## 7. Verification
-
 ### 7.1 Loopback Testbench Architecture
-
 ```mermaid
 flowchart LR
     CLK["50 MHz clk<br/>(20 ns)"] --> DTX["÷32 divider"] --> TXCLK["txclk<br/>1.5625 MHz"]
@@ -242,9 +196,7 @@ flowchart LR
     CHK -- yes --> P["PASSED ✅"]
     CHK -- no --> F["FAILED ❌"]
 ```
-
 ### 7.2 Clock Generation
-
 | Clock | Derivation | Frequency | Period | Role |
 |---|---|---|---|---|
 | `clk` | Testbench | 50 MHz | 20 ns | System clock |
@@ -252,9 +204,7 @@ flowchart LR
 | `rxclk` | clk ÷ 4 | 12.5 MHz | 80 ns | 8× oversampling |
 
 `rxclk / txclk = 8`, which matches the receiver's 8-tick bit window.
-
 ### 7.3 Test Sequence
-
 ```mermaid
 flowchart TD
     A["Assert reset (500 ns)<br/>tx_enable = rx_enable = 1"] --> B["Release reset<br/>tx_data = 8'b01111111"]
@@ -269,7 +219,6 @@ flowchart TD
 ```
 
 ### 7.4 Simulation Result (NCSim console)
-
 ```text
 Data loaded for send
 Data sent
@@ -283,23 +232,20 @@ Simulation complete via $finish(1) at time 8790 NS + 0
 ```
 
 ### 7.5 SimVision Waveforms
-
 **Reset phase:** all registers at their reset values, `tx_out = 1` (idle line), `tx_empty = rx_empty = 1`.
-
-![Reset waveform]([images/waveform_reset.png](https://github.com/bvbhavana1/UART-Communication-Protocol/blob/2ff5ca38f6b16d314d563f2418bcca792671ef01/results/Reset%20waveform.png))
-
+Reset waveform
+ ![image alt]()
 **Byte received:** `rx_data` updates from `00` to **`7F`**, matching `tx_data`.
 
 ![RX data waveform](images/waveform_rx_7F.png)
+ ![image alt]()
 
 ![Simulation console](images/sim_console_passed.png)
-
+ ![image alt]()
 ---
 
 ## 8. Synthesis Using Cadence Genus
-
 ### 8.1 Synthesis Flow
-
 ```mermaid
 flowchart TD
     A["read_libs slow.lib"] --> B["read_hdl uart.v"]
@@ -320,20 +266,16 @@ read_libs   <path>/slow.lib
 read_hdl    rtl/uart.v
 elaborate   uart
 read_sdc    constraints/uart.sdc
-
 syn_generic
 syn_map
 syn_opt
-
 report_area   > reports/area.rpt
 report_gates  > reports/gates.rpt
 report_timing > reports/timing.rpt
 report_power  > reports/power.rpt
 write_hdl     > reports/uart_netlist.v
 ```
-
 ### 8.2 Timing Constraints (SDC)
-
 | Constraint | Value | Purpose |
 |---|---|---|
 | `create_clock TX_CLK` | 640 ns (1.5625 MHz) on `txclk` | Bit clock |
@@ -344,7 +286,6 @@ write_hdl     > reports/uart_netlist.v
 | `set_max_fanout` | 16 | Fanout limit |
 
 ### 8.3 Synthesis Results (constrained run)
-
 | Parameter | Result |
 |---|---|
 | Tool | Cadence Genus 21.14-s082_1 |
@@ -357,7 +298,6 @@ write_hdl     > reports/uart_netlist.v
 | Worst reg-to-reg slack (RX_CLK) | **77.764 ns** (of 80 ns period) |
 
 ### 8.4 Power Report
-
 | Component | Power |
 |---|---:|
 | Leakage | 7.130 µW |
@@ -372,7 +312,6 @@ Switching  ███████████████████████
 ```
 
 ### 8.5 Area / Cell Statistics (initial mapping run, before SDC)
-
 | Cell Type  | Instances |   Area (µm²) |   Area % |
 | ---------- | --------: | -----------: | -------: |
 | Sequential |        41 |      973.373 |   72.53% |
@@ -381,7 +320,6 @@ Switching  ███████████████████████
 | **Total**  |   **124** | **1341.984** | **100%** |
 
 Totals: 27 terminals, 148 nets.
-
 ```text
 Sequential  ████████████████████████████████████  72.53%
 Logic       █████████████                         25.61%
@@ -394,16 +332,17 @@ Inverter    █                                      1.86%
 
 ### 8.6 Gate-Level Schematic & Timing Debug
 
-![Genus schematic](images/genus_schematic.png)
+Genus schematic
+ ![image alt]()
 
-![Genus timing debug](images/genus_timing.png)
+Genus timing debug
+ ![image alt]()
 
-![Genus power report](images/genus_power.png)
-
+Genus power report
+ ![image alt]()
 ---
 
 ## 9. Repository Structure
-
 ```text
 ├── rtl/
 │   └── uart.v              # UART TX + RX RTL
@@ -416,10 +355,7 @@ Inverter    █                                      1.86%
 └── README.md
 ```
 
----
-
 ## 10. Tools Used
-
 | Purpose            | Tool / Technology                          |
 | ------------------ | ------------------------------------------ |
 | RTL Design         | Verilog HDL                                |
@@ -430,10 +366,7 @@ Inverter    █                                      1.86%
 | Analysis           | Genus area, gate, timing (Timing Debug) & power reports |
 | Verification       | Self-checking TX→RX loopback               |
 
----
-
 ## 11. Key Design Observations
-
 1. **UART is control-dominated.** About 73% of cell area is sequential, because the design is mostly registers and counters.
 2. **Synchronization is still needed.** UART is asynchronous, but the receiver is synchronous logic, so the 2-FF synchronizer is required.
 3. **Sampling position matters.** 8× oversampling lets the receiver sample away from bit edges, which gives margin.
@@ -441,10 +374,7 @@ Inverter    █                                      1.86%
 5. **Synthesis removes unobservable logic.** Registers that drive no output (the internal error flags) are optimized away, which is a practical lesson in how synthesis treats RTL.
 6. **Verification and synthesis are complementary.** Simulation proves the function; synthesis shows the real cost in cells, timing and power.
 
----
-
 ## 12. Limitations
-
 * No programmable baud-rate generator; TX/RX clocks are supplied externally
 * No parity or configurable frame format
 * No TX/RX FIFOs
@@ -453,19 +383,12 @@ Inverter    █                                      1.86%
 * No input/output delays in the SDC yet, so only reg-to-reg paths are timed
 * Single (slow) corner analysis
 
----
-
----
-
 ## 13. Key Learning Outcomes
-
 * **Digital design:** counter-based control, parallel↔serial conversion, reset handling
 * **Protocol:** UART framing, LSB-first transfer, start/stop bits
 * **CDC:** asynchronous inputs, 2-FF synchronizers, independent clock domains
 * **Verification:** clock dividers, loopback, self-checking testbenches, SimVision debugging
 * **Synthesis:** SDC writing, technology mapping, and reading area, timing and power reports in Genus
-
----
 
 ## 📌 Summary
 
