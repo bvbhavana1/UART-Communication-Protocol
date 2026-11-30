@@ -238,7 +238,7 @@ Reset waveform
 **Byte received:** `rx_data` updates from `00` to **`7F`**, matching `tx_data`.
 
 RX data waveform
- ![image alt]()
+ ![image alt](https://github.com/bvbhavana1/UART-Communication-Protocol/blob/a6dd533a49077df302a217b8d29e3dfa943bae24/results/RX%20data%20waveform.png)
 
 Simulation console
  ![image alt]()
