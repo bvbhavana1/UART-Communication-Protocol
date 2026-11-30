@@ -286,7 +286,7 @@ Simulation complete via $finish(1) at time 8790 NS + 0
 
 **Reset phase:** all registers at their reset values, `tx_out = 1` (idle line), `tx_empty = rx_empty = 1`.
 
-![Reset waveform](images/waveform_reset.png)
+![Reset waveform]([images/waveform_reset.png](https://github.com/bvbhavana1/UART-Communication-Protocol/blob/2ff5ca38f6b16d314d563f2418bcca792671ef01/results/Reset%20waveform.png))
 
 **Byte received:** `rx_data` updates from `00` to **`7F`**, matching `tx_data`.
 
