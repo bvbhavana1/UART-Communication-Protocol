@@ -336,7 +336,7 @@ Genus schematic
  ![image alt](https://github.com/bvbhavana1/UART-Communication-Protocol/blob/22fcf971ee47d150841827202715a73fc9dae6a2/results/uart_schematic.png)
 
 Genus timing debug
- ![image alt]()
+ ![image alt](https://github.com/bvbhavana1/UART-Communication-Protocol/blob/f21c7f029bea488e19bb1046059f4c62373fe47d/results/uart_timing.png)
 
 Genus power report
  ![image alt]()
