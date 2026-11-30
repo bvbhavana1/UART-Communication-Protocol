@@ -234,13 +234,13 @@ Simulation complete via $finish(1) at time 8790 NS + 0
 ### 7.5 SimVision Waveforms
 **Reset phase:** all registers at their reset values, `tx_out = 1` (idle line), `tx_empty = rx_empty = 1`.
 Reset waveform
- ![image alt]()
+ ![image alt](https://github.com/bvbhavana1/UART-Communication-Protocol/blob/e48b5f553ca0e7193dcf1960ed05627afefd174f/results/Reset%20waveform.png)
 **Byte received:** `rx_data` updates from `00` to **`7F`**, matching `tx_data`.
 
-![RX data waveform](images/waveform_rx_7F.png)
+RX data waveform
  ![image alt]()
 
-![Simulation console](images/sim_console_passed.png)
+Simulation console
  ![image alt]()
 ---
 
